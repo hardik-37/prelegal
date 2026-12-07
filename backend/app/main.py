@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
 from app.chat import llm
+from app.chat.rate_limit import RateLimiter
 from app.config import Settings, get_settings
 from app.db import init_db
 
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Prelegal", lifespan=lifespan)
     app.state.settings = settings
+    app.state.chat_limiter = RateLimiter(settings.chat_limit_per_client, settings.chat_limit_total)
     app.include_router(api_router)
 
     # Unknown /api paths get a JSON 404, not the static site's 404 page.

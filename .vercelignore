@@ -1,0 +1,13 @@
+# Vercel only needs the frontend, the templates and the document registry.
+.env
+.env.*
+**/.env
+**/node_modules
+frontend/.next
+frontend/out
+backend/.venv
+backend/data
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+.git

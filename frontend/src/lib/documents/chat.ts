@@ -55,6 +55,9 @@ export async function sendChat(
   if (response.status === 503) {
     throw new ChatError("The AI assistant is not set up on this server.");
   }
+  if (response.status === 429) {
+    throw new ChatError("You've sent a lot of messages. Please wait a while and try again.");
+  }
   if (!response.ok) {
     throw new ChatError("The assistant could not respond. Please try again.");
   }
