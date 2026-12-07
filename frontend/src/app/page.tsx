@@ -1,14 +1,14 @@
 import { AuthGate } from "@/components/AuthGate";
-import { NdaCreator } from "@/components/NdaCreator";
-import { loadStandardTerms } from "@/lib/nda/loadStandardTerms";
+import { DocumentCreator } from "@/components/DocumentCreator";
+import { loadDocuments } from "@/lib/documents/loadDocuments";
 
-const terms = loadStandardTerms();
+const loaded = loadDocuments();
 
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
       <AuthGate>
-        <NdaCreator terms={terms} />
+        <DocumentCreator {...loaded} />
       </AuthGate>
     </main>
   );

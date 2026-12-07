@@ -77,7 +77,7 @@ Defined as Tailwind theme tokens in `frontend/src/app/globals.css` (e.g. `bg-bra
 - Start/stop scripts for Mac, Linux and Windows (shared logic in `scripts/lib/`) that build, run, and wait for `/api/health`
 - Backend CI (`.github/workflows/backend-ci.yml`): ruff, pytest, Docker build and smoke test using the Linux scripts
 
-### Completed (KAN-7)
+### Completed (KAN-7) — PR #6
 - AI chat replaces the manual NDA form (`NdaForm` removed). The left panel is `NdaChat`; the live preview and PDF download are unchanged. Fixed greeting from the frontend, so no LLM call on page load.
 - `POST /api/chat` is stateless: the frontend sends the whole conversation plus the current fields; the response is `{reply, fields}`.
 - Backend package `backend/app/chat/`:
@@ -89,12 +89,18 @@ Defined as Tailwind theme tokens in `frontend/src/app/globals.css` (e.g. `bg-bra
 - `OPENROUTER_API_KEY` is read into `Settings.openrouter_api_key` (`SecretStr`), from the environment or the repo-root `.env`. Without it the app still starts and `/api/chat` returns 503. Model and timeout: `PRELEGAL_CHAT_MODEL`, `PRELEGAL_CHAT_TIMEOUT_SECONDS`.
 - Frontend `src/lib/nda/chat.ts` maps `NdaFormData` to and from the API fields and calls the API; on an error the failed message is handed back to the user to retry. The NDA creator now uses the brand colour tokens.
 
+### Completed (KAN-8)
+- All 11 documents in `catalog.json` are supported (the NDA cover page is part of the Mutual NDA). `backend/app/documents/registry.json` is the single source of truth: each document's id, names, description, template, layout, party roles and key-term fields (text, date, or choice with options that may take a number of years). `tests/test_registry.py` checks it against `catalog.json` and every template variable.
+- Backend `app/documents/`: `registry.py` (validated registry models, `get_document`) and `models.py` (`fields_model(id)` = `{values, parties}` and `turn_model(id)` = the LLM's strict structured output `{reply, suggestedDocument, fields}`, built per document with `create_model`).
+- `POST /api/chat` now takes `{documentId, messages, fields}` and returns `{reply, documentId, fields, suggestedDocument}`. The prompt is built from the registry (catalog of documents, roles, fields). The LLM returns only changed fields (null keeps, `""` clears); `merge_fields` applies them with the KAN-7 rules. For an unsupported document the assistant says so and suggests the closest one (or none if nothing fits); it also suggests a better-fitting document (e.g. a trial → Pilot Agreement).
+- Frontend: `DocumentCreator` (document picker, per-document field state, carry-over of shared fields and same-role parties when switching, "Switch to …" button on suggestions), `DocumentChat`, `DocumentPicker`. The Mutual NDA keeps its own cover page/preview/PDF via `lib/documents/ndaAdapter.ts`; other documents use a generic Key Terms cover (`lib/documents/keyTerms.ts`, `KeyTermsPreview`, `KeyTermsPdfDocument`) followed by their Standard Terms, parsed strictly at build time by `lib/documents/parseTemplate.ts` (unrecognised lines fail the build).
+- The frontend reads `backend/app/documents/registry.json` at build time; the Dockerfile copies it into the frontend build stage and frontend CI watches it.
+
 ### Not yet implemented
 - Real authentication (sign up / sign in endpoints, password hashing, sessions)
-- Document types other than the Mutual NDA
 - Saving and loading documents
 - Sign-out button
 
 ### Current API Endpoints
 - `GET /api/health` - Health check (also verifies the database)
-- `POST /api/chat` - One NDA chat turn: `{messages, fields}` → `{reply, fields}`; 422 invalid request, 502 AI failure, 503 no API key
+- `POST /api/chat` - One chat turn for any supported document: `{documentId, messages, fields}` → `{reply, documentId, fields, suggestedDocument}`; 422 invalid request or unknown document, 502 AI failure, 503 no API key

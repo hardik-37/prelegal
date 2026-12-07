@@ -4,36 +4,62 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
+from pydantic import BaseModel
+
 from app.chat.llm import LLMError
 from app.chat.prompts import build_system_prompt
-from app.chat.schemas import MAX_MESSAGE_LENGTH, ChatMessage, ChatTurn, NdaFields
+from app.chat.schemas import MAX_MESSAGE_LENGTH, ChatMessage, ChatResponse
+from app.documents.models import fields_model, turn_model
+from app.documents.registry import DocumentDef
 
-# Takes OpenAI-style messages and returns the parsed structured output.
-ChatLLM = Callable[[list[dict[str, str]]], ChatTurn]
+# Takes OpenAI-style messages and the response model; returns the parsed output.
+ChatLLM = Callable[[list[dict[str, str]], type[BaseModel]], BaseModel]
 
 MAX_TERM_YEARS = 99
 
 
-def run_chat(llm: ChatLLM, messages: list[ChatMessage], fields: NdaFields, today: date) -> ChatTurn:
-    prompt = [{"role": "system", "content": build_system_prompt(today, fields)}]
+def run_chat(
+    llm: ChatLLM,
+    doc: DocumentDef,
+    messages: list[ChatMessage],
+    fields: BaseModel,
+    today: date,
+) -> ChatResponse:
+    prompt = [{"role": "system", "content": build_system_prompt(today, doc, fields)}]
     prompt += [m.model_dump() for m in messages]
-    turn = llm(prompt)
+    turn: Any = llm(prompt, turn_model(doc.id))
     reply = turn.reply.strip()
     # The reply is sent back as history on the next turn, so it must pass the
     # same checks as any message, or the conversation could not continue.
     if not reply or len(reply) > MAX_MESSAGE_LENGTH:
         raise LLMError("the LLM reply was empty or too long")
-    return ChatTurn(reply=reply, fields=merge_fields(fields, turn.fields))
+    merged = merge_fields(doc, fields, turn.fields)
+    suggested = turn.suggestedDocument if turn.suggestedDocument != doc.id else None
+    return ChatResponse(
+        reply=reply,
+        document_id=doc.id,
+        fields=merged.model_dump(by_alias=True),
+        suggested_document=suggested,
+    )
 
 
-def merge_fields(current: NdaFields, proposed: NdaFields) -> NdaFields:
+def merge_fields(doc: DocumentDef, current: BaseModel, proposed: BaseModel) -> BaseModel:
     """Apply the LLM's fields on top of the current ones, then tidy the result.
 
     null from the LLM means "not known", so it never erases a value the user
-    already gave; to clear a text field the LLM returns "".
+    already gave; to clear a text value the LLM returns "".
     """
-    merged = NdaFields.model_validate(_overlay(current.model_dump(), proposed.model_dump()))
-    return _normalize(merged, current)
+    now = current.model_dump(by_alias=True)
+    merged = _overlay(now, proposed.model_dump(by_alias=True))
+    values = merged["values"]
+    for field in doc.fields:
+        if field.kind == "date":
+            values[field.key] = _iso_date(values[field.key]) or _iso_date(now["values"][field.key])
+        if field.takes_years:
+            chosen = next((o for o in field.options if o.value == values[field.key]), None)
+            uses_years = chosen is not None and chosen.takes_years
+            values[field.years_key] = _term_years(uses_years, values[field.years_key])
+    return fields_model(doc.id).model_validate(merged)
 
 
 def _overlay(base: dict[str, Any], top: dict[str, Any]) -> dict[str, Any]:
@@ -46,20 +72,6 @@ def _overlay(base: dict[str, Any], top: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _normalize(fields: NdaFields, current: NdaFields) -> NdaFields:
-    return fields.model_copy(
-        update={
-            "effective_date": _iso_date(fields.effective_date) or _iso_date(current.effective_date),
-            "mnda_term_years": _term_years(
-                fields.mnda_term_type == "expires", fields.mnda_term_years
-            ),
-            "confidentiality_term_years": _term_years(
-                fields.confidentiality_term_type == "years", fields.confidentiality_term_years
-            ),
-        }
-    )
-
-
 def _iso_date(value: str | None) -> str | None:
     """value as YYYY-MM-DD, or None if it is not a date."""
     try:
@@ -69,7 +81,7 @@ def _iso_date(value: str | None) -> str | None:
 
 
 def _term_years(uses_years: bool, years: int | None) -> int | None:
-    """Years only count for a fixed-length term, and must be 1 to MAX_TERM_YEARS."""
+    """Years only count for an option that takes them, and must be 1 to MAX_TERM_YEARS."""
     if not uses_years:
         return None
     return min(max(years or 1, 1), MAX_TERM_YEARS)

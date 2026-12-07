@@ -4,7 +4,7 @@ import importlib
 import os
 import threading
 
-from app.chat.schemas import ChatTurn
+from pydantic import BaseModel
 
 # Use LiteLLM's bundled model price list instead of downloading it at import time.
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
@@ -26,14 +26,14 @@ class LLMError(Exception):
 
 
 class LiteLLMChat:
-    """Callable that sends one chat turn and parses the structured reply."""
+    """Callable that sends one chat turn and parses the reply into response_model."""
 
     def __init__(self, api_key: str, model: str, timeout: float) -> None:
         self._api_key = api_key
         self._model = model
         self._timeout = timeout
 
-    def __call__(self, messages: list[dict[str, str]]) -> ChatTurn:
+    def __call__[T: BaseModel](self, messages: list[dict[str, str]], response_model: type[T]) -> T:
         # Imported here: litellm is slow to import and only the chat route needs it.
         import litellm
 
@@ -41,7 +41,7 @@ class LiteLLMChat:
             response = litellm.completion(
                 model=self._model,
                 messages=messages,
-                response_format=ChatTurn,
+                response_format=response_model,
                 reasoning_effort="low",
                 extra_body=EXTRA_BODY,
                 api_key=self._api_key,
@@ -50,7 +50,7 @@ class LiteLLMChat:
             content = response.choices[0].message.content
             if not content:
                 raise LLMError("the LLM returned an empty response")
-            return ChatTurn.model_validate_json(content)
+            return response_model.model_validate_json(content)
         except LLMError:
             raise
         except Exception as exc:

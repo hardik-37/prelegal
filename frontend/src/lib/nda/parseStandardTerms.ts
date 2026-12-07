@@ -1,33 +1,9 @@
-import type { Clause, Inline, StandardTerms } from "./types";
+import { parseInline } from "@/lib/documents/inline";
+import type { Clause, StandardTerms } from "./types";
 
-// Inline markup used in the Common Paper templates: **bold**,
-// <span class="coverpage_link">Variable</span> and [text](url).
-const INLINE_PATTERN =
-  /\*\*(.+?)\*\*|<span class="coverpage_link">(.+?)<\/span>|\[([^\]]+)\]\(([^)\s]+)\)/g;
+export { parseInline } from "@/lib/documents/inline";
 
 const CLAUSE_PATTERN = /^(\d+)\.\s+\*\*(.+?)\*\*\.\s+(.*)$/;
-
-/** Splits one line of template markdown into typed inline runs. */
-export function parseInline(source: string): Inline[] {
-  const result: Inline[] = [];
-  let lastIndex = 0;
-
-  for (const match of source.matchAll(INLINE_PATTERN)) {
-    if (match.index > lastIndex) {
-      result.push({ kind: "text", text: source.slice(lastIndex, match.index) });
-    }
-    const [, bold, variable, linkText, href] = match;
-    if (bold !== undefined) result.push({ kind: "bold", text: bold });
-    else if (variable !== undefined) result.push({ kind: "variable", text: variable });
-    else result.push({ kind: "link", text: linkText, href });
-    lastIndex = match.index + match[0].length;
-  }
-
-  if (lastIndex < source.length) {
-    result.push({ kind: "text", text: source.slice(lastIndex) });
-  }
-  return result;
-}
 
 /**
  * Parses templates/Mutual-NDA.md: a "# Title" line, numbered clauses of the
