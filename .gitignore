@@ -131,3 +131,9 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+.env
+
+# =========================================================
+# Prelegal backend runtime data (SQLite, recreated at start)
+# =========================================================
+backend/data/

@@ -5,6 +5,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Prelegal brand palette (see README.md), available as e.g. bg-brand-purple. */
+@theme {
+  --color-brand-yellow: #ecad0a;
+  --color-brand-blue: #209dd7;
+  --color-brand-purple: #753991;
+  --color-brand-navy: #032147;
+  --color-brand-gray: #888888;
+}
+
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
