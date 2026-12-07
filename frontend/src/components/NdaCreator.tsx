@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { buildCoverPage, defaultFormData, pdfFilename, todayIso } from "@/lib/nda/coverPage";
 import type { NdaFormData, StandardTerms } from "@/lib/nda/types";
-import { NdaForm } from "./NdaForm";
+import { NdaChat } from "./NdaChat";
 import { NdaPreview } from "./NdaPreview";
 
-/** Form on the left, live preview of the completed Mutual NDA on the right. */
+/** Chat with the AI on the left, live preview of the completed Mutual NDA on the right. */
 export function NdaCreator({ terms }: { terms: StandardTerms }) {
   const [data, setData] = useState<NdaFormData>(defaultFormData);
   const [downloading, setDownloading] = useState(false);
@@ -48,39 +48,37 @@ export function NdaCreator({ terms }: { terms: StandardTerms }) {
 
   return (
     <div className="grid flex-1 lg:grid-cols-[minmax(380px,460px)_1fr]">
-      <aside className="border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r">
-        <div className="space-y-6 p-6">
-          <header>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">Prelegal</p>
-            <h1 className="mt-1 text-2xl font-semibold text-stone-900">Mutual NDA creator</h1>
-            <p className="mt-2 text-sm text-stone-600">
-              Fill in the key details. The agreement on the right updates as you type, and you can
-              download it as a PDF when you are done.
+      <aside className="flex flex-col border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
+        <header className="shrink-0 border-b border-stone-200 p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue">Prelegal</p>
+          <h1 className="mt-1 text-2xl font-semibold text-brand-navy">Mutual NDA creator</h1>
+          <p className="mt-2 text-sm text-brand-gray">
+            Answer the assistant&apos;s questions. The agreement on the right fills in as you chat,
+            and you can download it as a PDF at any time.
+          </p>
+        </header>
+
+        <NdaChat data={data} onDataChange={setData} />
+
+        <div className="shrink-0 border-t border-stone-200 px-6 py-4">
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={downloading}
+            className="w-full rounded-md bg-brand-purple px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand-purple/40 disabled:cursor-wait disabled:opacity-70"
+          >
+            {downloading ? "Preparing PDF…" : "Download PDF"}
+          </button>
+          {missing.length > 0 && (
+            <p className="mt-2 text-xs text-brand-gray">
+              Still blank: {missing.join(", ")}. You can download now and fill these in by hand.
             </p>
-          </header>
-
-          <NdaForm data={data} onChange={setData} />
-
-          <div className="sticky bottom-0 -mx-6 border-t border-stone-200 bg-white/95 px-6 py-4 backdrop-blur">
-            <button
-              type="button"
-              onClick={downloadPdf}
-              disabled={downloading}
-              className="w-full rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:cursor-wait disabled:opacity-70"
-            >
-              {downloading ? "Preparing PDF…" : "Download PDF"}
-            </button>
-            {missing.length > 0 && (
-              <p className="mt-2 text-xs text-stone-500">
-                Still blank: {missing.join(", ")}. You can download now and fill these in by hand.
-              </p>
-            )}
-            {error && (
-              <p role="alert" className="mt-2 text-xs text-rose-600">
-                {error}
-              </p>
-            )}
-          </div>
+          )}
+          {error && (
+            <p role="alert" className="mt-2 text-xs text-rose-600">
+              {error}
+            </p>
+          )}
         </div>
       </aside>
 
