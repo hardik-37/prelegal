@@ -1,0 +1,328 @@
+{
+  "documents": [
+    {
+      "id": "mutual-nda",
+      "name": "Mutual Non-Disclosure Agreement",
+      "shortName": "Mutual NDA",
+      "description": "Lets two parties share confidential information for an agreed purpose while protecting it from misuse and disclosure.",
+      "template": "templates/Mutual-NDA.md",
+      "layout": "mutual-nda",
+      "roles": [
+        { "key": "party1", "label": "Party 1", "description": "One of the two parties; the order does not matter" },
+        { "key": "party2", "label": "Party 2", "description": "The other party" }
+      ],
+      "fields": [
+        {
+          "key": "purpose",
+          "label": "Purpose",
+          "kind": "text",
+          "description": "How Confidential Information may be used",
+          "default": "Evaluating whether to enter into a business relationship with the other party.",
+          "variables": ["Purpose"]
+        },
+        {
+          "key": "effectiveDate",
+          "label": "Effective Date",
+          "kind": "date",
+          "description": "The date the MNDA starts",
+          "defaultToday": true,
+          "variables": ["Effective Date"]
+        },
+        {
+          "key": "mndaTerm",
+          "label": "MNDA Term",
+          "kind": "choice",
+          "description": "How long the MNDA lasts: it expires after a number of years, or continues until either party terminates it",
+          "options": [
+            { "value": "expires", "label": "Expires after a number of years", "takesYears": true },
+            { "value": "untilTerminated", "label": "Continues until terminated" }
+          ],
+          "default": "expires",
+          "defaultYears": 1,
+          "variables": ["MNDA Term"]
+        },
+        {
+          "key": "confidentialityTerm",
+          "label": "Term of Confidentiality",
+          "kind": "choice",
+          "description": "How long Confidential Information stays protected: a number of years from the Effective Date, or in perpetuity",
+          "options": [
+            { "value": "years", "label": "A number of years", "takesYears": true },
+            { "value": "perpetuity", "label": "In perpetuity" }
+          ],
+          "default": "years",
+          "defaultYears": 1,
+          "variables": ["Term of Confidentiality"]
+        },
+        {
+          "key": "governingLaw",
+          "label": "Governing Law",
+          "kind": "text",
+          "description": "The state (or country) whose laws apply, e.g. \"Delaware\"",
+          "variables": ["Governing Law"]
+        },
+        {
+          "key": "chosenCourts",
+          "label": "Jurisdiction",
+          "kind": "text",
+          "description": "Where disputes are heard, e.g. \"courts located in New Castle, DE\"",
+          "variables": ["Jurisdiction"]
+        },
+        {
+          "key": "modifications",
+          "label": "MNDA Modifications",
+          "kind": "text",
+          "description": "Any changes to the Standard Terms; \"\" if the user wants none"
+        }
+      ]
+    },
+    {
+      "id": "cloud-service-agreement",
+      "name": "Cloud Service Agreement",
+      "shortName": "Cloud Service Agreement",
+      "description": "Standard terms for selling and buying cloud software and SaaS products: access and use, fees, confidentiality, warranties, liability, indemnification and term.",
+      "template": "templates/CSA.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "customer", "label": "Customer", "description": "The business buying and using the cloud service" },
+        { "key": "provider", "label": "Provider", "description": "The business selling the cloud service" }
+      ],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "kind": "date", "description": "When the framework terms start", "defaultToday": true, "variables": ["Effective Date"] },
+        { "key": "orderDate", "label": "Order Date", "kind": "date", "description": "When the first Order Form starts", "variables": ["Order Date"] },
+        { "key": "subscriptionPeriod", "label": "Subscription Period", "kind": "text", "description": "Length of each subscription term, e.g. \"12 months\"; it renews automatically for further Subscription Periods", "variables": ["Subscription Period", "Subscription Periods"] },
+        { "key": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "kind": "text", "description": "How long before renewal a party must give notice to stop it renewing, e.g. \"30 days before the end of the Subscription Period\"", "variables": ["Non-Renewal Notice Date"] },
+        { "key": "technicalSupport", "label": "Technical Support", "kind": "text", "description": "The support the Provider gives, e.g. \"email support on business days\"", "variables": ["Technical Support"] },
+        { "key": "dpa", "label": "DPA", "kind": "text", "description": "Whether a Data Processing Agreement applies, e.g. \"Common Paper DPA attached\" or \"None\"", "variables": ["DPA"] },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "kind": "text", "description": "Each party's maximum total liability, e.g. \"fees paid in the prior 12 months\"", "variables": ["General Cap Amount"] },
+        { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "kind": "text", "description": "Third-party claims the Provider defends the Customer against, e.g. \"claims that the Cloud Service infringes IP rights\"", "variables": ["Provider Covered Claims", "Provider Covered Claim"] },
+        { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "kind": "text", "description": "Third-party claims the Customer defends the Provider against, e.g. \"claims arising from Customer Content\"", "variables": ["Customer Covered Claims", "Customer Covered Claim"] },
+        { "key": "governingLaw", "label": "Governing Law", "kind": "text", "description": "The state (or country) whose laws apply, e.g. \"Delaware\"", "variables": ["Governing Law"] },
+        { "key": "chosenCourts", "label": "Chosen Courts", "kind": "text", "description": "Where disputes are heard, e.g. \"courts located in New Castle, DE\"", "variables": ["Chosen Courts"] }
+      ]
+    },
+    {
+      "id": "service-level-agreement",
+      "name": "Service Level Agreement",
+      "shortName": "SLA",
+      "description": "Service levels used with a Cloud Service Agreement: target uptime, support response times and service credits when they are missed.",
+      "template": "templates/sla.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "customer", "label": "Customer", "description": "The business using the cloud service" },
+        { "key": "provider", "label": "Provider", "description": "The business providing the cloud service" }
+      ],
+      "fields": [
+        { "key": "subscriptionPeriod", "label": "Subscription Period", "kind": "text", "description": "The subscription term the SLA covers, e.g. \"12 months\"", "variables": ["Subscription Period"] },
+        { "key": "targetUptime", "label": "Target Uptime", "kind": "text", "description": "Availability the Provider aims for each month, e.g. \"99.9%\"", "variables": ["Target Uptime"] },
+        { "key": "scheduledDowntime", "label": "Scheduled Downtime", "kind": "text", "description": "Planned maintenance that does not count as downtime, e.g. \"up to 4 hours a month, announced 48 hours ahead\"", "variables": ["Scheduled Downtime"] },
+        { "key": "uptimeCredit", "label": "Uptime Credit", "kind": "text", "description": "Credit when uptime falls below target, e.g. \"10% of monthly fees\"", "variables": ["Uptime Credit"] },
+        { "key": "supportChannel", "label": "Support Channel", "kind": "text", "description": "Where support requests are sent, e.g. \"support@provider.com\"", "variables": ["Support Channel"] },
+        { "key": "targetResponseTime", "label": "Target Response Time", "kind": "text", "description": "How quickly the Provider aims to respond to support requests, e.g. \"4 business hours\"", "variables": ["Target Response Time"] },
+        { "key": "responseTimeCredit", "label": "Response Time Credit", "kind": "text", "description": "Credit when a response is late, e.g. \"5% of monthly fees\"", "variables": ["Response Time Credit"] }
+      ]
+    },
+    {
+      "id": "professional-services-agreement",
+      "name": "Professional Services Agreement",
+      "shortName": "Professional Services Agreement",
+      "description": "Standard terms for professional services delivered under statements of work (SOWs): deliverables, fees, IP ownership, confidentiality, warranties and liability.",
+      "template": "templates/psa.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "customer", "label": "Customer", "description": "The business receiving the services" },
+        { "key": "provider", "label": "Provider", "description": "The business performing the services" }
+      ],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "kind": "date", "description": "When the agreement starts", "defaultToday": true, "variables": ["Effective Date"] },
+        { "key": "sowTerm", "label": "SOW Term", "kind": "text", "description": "How long each SOW lasts, e.g. \"until the services in the SOW are complete\"", "variables": ["SOW Term"] },
+        { "key": "deliverables", "label": "Deliverables", "kind": "text", "description": "What the Provider delivers, e.g. \"a redesigned website\"", "variables": ["Deliverables", "Deliverable"] },
+        { "key": "fees", "label": "Fees", "kind": "text", "description": "What the Customer pays, e.g. \"$150 per hour\" or \"$20,000 fixed fee\"", "variables": ["Fees"] },
+        { "key": "paymentPeriod", "label": "Payment Period", "kind": "text", "description": "How long the Customer has to pay invoices, e.g. \"30 days\"", "variables": ["Payment Period"] },
+        { "key": "rejectionPeriod", "label": "Rejection Period", "kind": "text", "description": "How long the Customer has to reject a Deliverable, e.g. \"10 business days\"", "variables": ["Rejection Period"] },
+        { "key": "resubmissionPeriod", "label": "Resubmission Period", "kind": "text", "description": "How long the Provider has to fix and resubmit a rejected Deliverable, e.g. \"10 business days\"", "variables": ["Resubmission Period"] },
+        { "key": "timeOfAssignment", "label": "Time of Assignment", "kind": "text", "description": "When ownership of Deliverables passes to the Customer, e.g. \"on payment of the related Fees\"", "variables": ["Time of Assignment"] },
+        { "key": "customerObligations", "label": "Customer Obligations", "kind": "text", "description": "What the Customer must provide, e.g. \"timely access to staff and systems\"; \"None\" if none", "variables": ["Customer Obligations"] },
+        { "key": "customerPolicies", "label": "Customer Policies", "kind": "text", "description": "Customer policies the Provider must follow, e.g. \"Customer's onsite security policy\"; \"None\" if none", "variables": ["Customer Policies"] },
+        { "key": "securityPolicy", "label": "Security Policy", "kind": "text", "description": "Security standards the Provider must meet; \"None\" if none", "variables": ["Security Policy"] },
+        { "key": "dpa", "label": "DPA", "kind": "text", "description": "Whether a Data Processing Agreement applies, e.g. \"Common Paper DPA attached\" or \"None\"", "variables": ["DPA"] },
+        { "key": "insuranceMinimums", "label": "Insurance Minimums", "kind": "text", "description": "Insurance each party must carry, e.g. \"$1M general liability\"; \"None\" if none", "variables": ["Insurance Minimums"] },
+        { "key": "additionalWarranties", "label": "Additional Warranties", "kind": "text", "description": "Extra promises beyond the standard warranties; \"None\" if none", "variables": ["Additional Warranties"] },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "kind": "text", "description": "Each party's maximum total liability, e.g. \"fees paid in the prior 12 months\"", "variables": ["General Cap Amount"] },
+        { "key": "increasedClaims", "label": "Increased Claims", "kind": "text", "description": "Claims subject to a higher cap, e.g. \"breach of confidentiality\"; \"None\" if none", "variables": ["Increased Claims"] },
+        { "key": "increasedCapAmount", "label": "Increased Cap Amount", "kind": "text", "description": "The higher cap for Increased Claims, e.g. \"3x fees paid in the prior 12 months\"", "variables": ["Increased Cap Amount"] },
+        { "key": "unlimitedClaims", "label": "Unlimited Claims", "kind": "text", "description": "Claims with no liability cap, e.g. \"fraud or wilful misconduct\"; \"None\" if none", "variables": ["Unlimited Claims"] },
+        { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "kind": "text", "description": "Third-party claims the Provider defends the Customer against, e.g. \"claims that the Deliverables infringe IP rights\"", "variables": ["Provider Covered Claims", "Provider Covered Claim"] },
+        { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "kind": "text", "description": "Third-party claims the Customer defends the Provider against, e.g. \"claims arising from materials the Customer supplies\"", "variables": ["Customer Covered Claims", "Customer Covered Claim"] },
+        { "key": "governingLaw", "label": "Governing Law", "kind": "text", "description": "The state (or country) whose laws apply, e.g. \"Delaware\"", "variables": ["Governing Law"] },
+        { "key": "chosenCourts", "label": "Chosen Courts", "kind": "text", "description": "Where disputes are heard, e.g. \"courts located in New Castle, DE\"", "variables": ["Chosen Courts"] }
+      ]
+    },
+    {
+      "id": "data-processing-agreement",
+      "name": "Data Processing Agreement",
+      "shortName": "DPA",
+      "description": "How a provider processes customer personal data as a processor, including GDPR and UK transfer terms (SCCs and UK Addendum).",
+      "template": "templates/DPA.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "customer", "label": "Customer", "description": "The controller of the personal data" },
+        { "key": "provider", "label": "Provider", "description": "The processor handling personal data for the Customer" }
+      ],
+      "fields": [
+        { "key": "agreement", "label": "Agreement", "kind": "text", "description": "The main agreement this DPA supplements, e.g. \"Cloud Service Agreement dated 1 March 2027\"", "variables": ["Agreement"] },
+        { "key": "natureAndPurposeOfProcessing", "label": "Nature and Purpose of Processing", "kind": "text", "description": "What the Provider does with the data and why, e.g. \"hosting customer records to provide the service\"", "variables": ["Nature and Purpose of Processing"] },
+        { "key": "categoriesOfPersonalData", "label": "Categories of Personal Data", "kind": "text", "description": "Types of personal data, e.g. \"names, email addresses, usage data\"", "variables": ["Categories of Personal Data"] },
+        { "key": "categoriesOfDataSubjects", "label": "Categories of Data Subjects", "kind": "text", "description": "Whose data it is, e.g. \"Customer's employees and end users\"", "variables": ["Categories of Data Subjects"] },
+        { "key": "specialCategoryData", "label": "Special Category Data", "kind": "text", "description": "Any sensitive data (health, biometrics, etc.); \"None\" if none", "variables": ["Special Category Data"] },
+        { "key": "specialCategoryDataSafeguards", "label": "Special Category Data Restrictions or Safeguards", "kind": "text", "description": "Extra protections for special category data; \"None\" if none", "variables": ["Special Category Data Restrictions or Safeguards"] },
+        { "key": "frequencyOfTransfer", "label": "Frequency of Transfer", "kind": "text", "description": "How often data is transferred, e.g. \"continuous\"", "variables": ["Frequency of Transfer"] },
+        { "key": "durationOfProcessing", "label": "Duration of Processing", "kind": "text", "description": "How long processing lasts, e.g. \"for the term of the Agreement\"", "variables": ["Duration of Processing"] },
+        { "key": "approvedSubprocessors", "label": "Approved Subprocessors", "kind": "text", "description": "Subprocessors already approved, or where the list is published, e.g. \"AWS (USA), hosting\"", "variables": ["Approved Subprocessors"] },
+        { "key": "securityPolicy", "label": "Security Policy", "kind": "text", "description": "The security standard the Provider is audited against, e.g. \"SOC 2 Type II\"", "variables": ["Security Policy"] },
+        { "key": "providerSecurityContact", "label": "Provider Security Contact", "kind": "text", "description": "Who receives security requests, e.g. \"security@provider.com\"", "variables": ["Provider Security Contact"] },
+        { "key": "governingMemberState", "label": "Governing Member State", "kind": "text", "description": "EU member state whose law governs the EU Standard Contractual Clauses, e.g. \"Ireland\"", "variables": ["Governing Member State"] }
+      ]
+    },
+    {
+      "id": "business-associate-agreement",
+      "name": "Business Associate Agreement",
+      "shortName": "BAA",
+      "description": "HIPAA agreement setting out how a provider may use, disclose and safeguard protected health information (PHI) for a covered entity.",
+      "template": "templates/BAA.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "company", "label": "Company", "description": "The covered entity whose PHI is handled" },
+        { "key": "provider", "label": "Provider", "description": "The business associate handling PHI for the Company" }
+      ],
+      "fields": [
+        { "key": "baaEffectiveDate", "label": "BAA Effective Date", "kind": "date", "description": "When the BAA starts", "defaultToday": true, "variables": ["BAA Effective Date"] },
+        { "key": "agreement", "label": "Agreement", "kind": "text", "description": "The main agreement under which the Provider handles PHI, e.g. \"Cloud Service Agreement dated 1 March 2027\"", "variables": ["Agreement"] },
+        { "key": "breachNotificationPeriod", "label": "Breach Notification Period", "kind": "text", "description": "How quickly the Provider must report a breach, e.g. \"within 5 business days of discovery\"", "variables": ["Breach Notification Period"] },
+        { "key": "limitations", "label": "Limitations", "kind": "text", "description": "Limits on how the Provider may use or disclose PHI, e.g. \"no offshore processing\"; \"None\" if none", "variables": ["Limitations"] }
+      ]
+    },
+    {
+      "id": "ai-addendum",
+      "name": "AI Addendum",
+      "shortName": "AI Addendum",
+      "description": "Addendum to a commercial agreement covering the provider's AI services: use of customer inputs and outputs, and limits on training models with customer data.",
+      "template": "templates/AI-Addendum.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "customer", "label": "Customer", "description": "The business using the AI services" },
+        { "key": "provider", "label": "Provider", "description": "The business providing the AI services" }
+      ],
+      "fields": [
+        { "key": "trainingData", "label": "Training Data", "kind": "text", "description": "Customer data the Provider may use to train models; \"None\" if training is not allowed", "variables": ["Training Data"] },
+        { "key": "trainingPurposes", "label": "Training Purposes", "kind": "text", "description": "What training is allowed for, e.g. \"improving the Provider's general models\"; \"None\" if training is not allowed", "variables": ["Training Purposes"] },
+        { "key": "trainingRestrictions", "label": "Training Restrictions", "kind": "text", "description": "Conditions on training, e.g. \"data must be de-identified\"; \"None\" if none", "variables": ["Training Restrictions"] },
+        { "key": "improvementRestrictions", "label": "Improvement Restrictions", "kind": "text", "description": "Limits on using inputs and outputs to improve the AI system without training; \"None\" if none", "variables": ["Improvement Restrictions"] }
+      ]
+    },
+    {
+      "id": "design-partner-agreement",
+      "name": "Design Partner Agreement",
+      "shortName": "Design Partner Agreement",
+      "description": "For early-stage design partners who get early access to a product in exchange for feedback, with confidentiality and IP terms.",
+      "template": "templates/design-partner-agreement.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "partner", "label": "Partner", "description": "The early user giving feedback" },
+        { "key": "provider", "label": "Provider", "description": "The business whose product is being tested" }
+      ],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "kind": "date", "description": "When the agreement starts", "defaultToday": true, "variables": ["Effective Date"] },
+        { "key": "term", "label": "Term", "kind": "text", "description": "How long the design partnership lasts, e.g. \"6 months\"", "variables": ["Term"] },
+        { "key": "program", "label": "Program", "kind": "text", "description": "What the Partner takes part in, e.g. \"monthly feedback calls and early beta access\"", "variables": ["Program"] },
+        { "key": "fees", "label": "Fees", "kind": "text", "description": "What the Partner pays, if anything; \"None\" if free", "variables": ["Fees"] },
+        { "key": "governingLaw", "label": "Governing Law", "kind": "text", "description": "The state (or country) whose laws apply, e.g. \"Delaware\"", "variables": ["Governing Law"] },
+        { "key": "chosenCourts", "label": "Chosen Courts", "kind": "text", "description": "Where disputes are heard, e.g. \"courts located in New Castle, DE\"", "variables": ["Chosen Courts"] }
+      ],
+      "partyVariables": ["Notice Address"]
+    },
+    {
+      "id": "partnership-agreement",
+      "name": "Partnership Agreement",
+      "shortName": "Partnership Agreement",
+      "description": "For business partnerships between two companies: each party's obligations, payments, trademark licensing, confidentiality and liability.",
+      "template": "templates/Partnership-Agreement.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "company", "label": "Company", "description": "One partner company" },
+        { "key": "partner", "label": "Partner", "description": "The other partner company" }
+      ],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "kind": "date", "description": "When the partnership starts", "defaultToday": true, "variables": ["Effective Date"] },
+        { "key": "endDate", "label": "End Date", "kind": "text", "description": "When the partnership ends, e.g. \"two years after the Effective Date\"", "variables": ["End Date"] },
+        { "key": "obligations", "label": "Obligations", "kind": "text", "description": "What each party will do, e.g. \"Company refers customers; Partner provides implementation services\"", "variables": ["Obligations"] },
+        { "key": "territory", "label": "Territory", "kind": "text", "description": "Where each party may use the other's brand, e.g. \"United States\"", "variables": ["Territory"] },
+        { "key": "brandGuidelines", "label": "Brand Guidelines", "kind": "text", "description": "Brand rules each party must follow, e.g. a link to guidelines; \"None\" if none", "variables": ["Brand Guidelines"] },
+        { "key": "paymentProcess", "label": "Payment Process", "kind": "text", "description": "How fees are billed, e.g. \"monthly invoice\"", "variables": ["Payment Process"] },
+        { "key": "paymentSchedule", "label": "Payment Schedule", "kind": "text", "description": "When fees are paid, e.g. \"within 30 days of invoice\"", "variables": ["Payment Schedule"] },
+        { "key": "dpa", "label": "DPA", "kind": "text", "description": "Whether a Data Processing Agreement applies, e.g. \"Common Paper DPA attached\" or \"None\"", "variables": ["DPA"] },
+        { "key": "additionalWarranties", "label": "Additional Warranties", "kind": "text", "description": "Extra promises beyond the standard warranties; \"None\" if none", "variables": ["Additional Warranties"] },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "kind": "text", "description": "Each party's maximum total liability, e.g. \"$100,000\"", "variables": ["General Cap Amount"] },
+        { "key": "increasedClaims", "label": "Increased Claims", "kind": "text", "description": "Claims subject to a higher cap; \"None\" if none", "variables": ["Increased Claims"] },
+        { "key": "increasedCapAmount", "label": "Increased Cap Amount", "kind": "text", "description": "The higher cap for Increased Claims", "variables": ["Increased Cap Amount"] },
+        { "key": "unlimitedClaims", "label": "Unlimited Claims", "kind": "text", "description": "Claims with no liability cap; \"None\" if none", "variables": ["Unlimited Claims"] },
+        { "key": "companyCoveredClaims", "label": "Company Covered Claims", "kind": "text", "description": "Third-party claims the Company defends the Partner against", "variables": ["Company Covered Claims", "Company Covered Claim"] },
+        { "key": "partnerCoveredClaims", "label": "Partner Covered Claims", "kind": "text", "description": "Third-party claims the Partner defends the Company against", "variables": ["Partner Covered Claims", "Partner Covered Claim"] },
+        { "key": "governingLaw", "label": "Governing Law", "kind": "text", "description": "The state (or country) whose laws apply, e.g. \"Delaware\"", "variables": ["Governing Law"] },
+        { "key": "chosenCourts", "label": "Chosen Courts", "kind": "text", "description": "Where disputes are heard, e.g. \"courts located in New Castle, DE\"", "variables": ["Chosen Courts"] }
+      ]
+    },
+    {
+      "id": "pilot-agreement",
+      "name": "Pilot Agreement",
+      "shortName": "Pilot Agreement",
+      "description": "A short-term trial that lets a prospective customer evaluate a product before committing to a full commercial agreement.",
+      "template": "templates/Pilot-Agreement.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "customer", "label": "Customer", "description": "The business trialling the product" },
+        { "key": "provider", "label": "Provider", "description": "The business offering the product" }
+      ],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "kind": "date", "description": "When the pilot agreement starts", "defaultToday": true, "variables": ["Effective Date"] },
+        { "key": "pilotPeriod", "label": "Pilot Period", "kind": "text", "description": "How long the trial lasts, e.g. \"90 days\"", "variables": ["Pilot Period"] },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "kind": "text", "description": "Each party's maximum total liability, e.g. \"$10,000\"", "variables": ["General Cap Amount"] },
+        { "key": "governingLaw", "label": "Governing Law", "kind": "text", "description": "The state (or country) whose laws apply, e.g. \"Delaware\"", "variables": ["Governing Law"] },
+        { "key": "chosenCourts", "label": "Chosen Courts", "kind": "text", "description": "Where disputes are heard, e.g. \"courts located in New Castle, DE\"", "variables": ["Chosen Courts"] }
+      ],
+      "partyVariables": ["Notice Address"]
+    },
+    {
+      "id": "software-license-agreement",
+      "name": "Software License Agreement",
+      "shortName": "Software License Agreement",
+      "description": "Standard terms for licensing installable or on-premise software: license grant, restrictions, fees, warranties, liability and term.",
+      "template": "templates/Software-License-Agreement.md",
+      "layout": "key-terms",
+      "roles": [
+        { "key": "customer", "label": "Customer", "description": "The business licensing the software" },
+        { "key": "provider", "label": "Provider", "description": "The business licensing out the software" }
+      ],
+      "fields": [
+        { "key": "effectiveDate", "label": "Effective Date", "kind": "date", "description": "When the framework terms start", "defaultToday": true, "variables": ["Effective Date"] },
+        { "key": "orderDate", "label": "Order Date", "kind": "date", "description": "When the first Order Form starts", "variables": ["Order Date"] },
+        { "key": "subscriptionPeriod", "label": "Subscription Period", "kind": "text", "description": "Length of each license term, e.g. \"12 months\"; it renews automatically for further Subscription Periods", "variables": ["Subscription Period", "Subscription Periods"] },
+        { "key": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "kind": "text", "description": "How long before renewal a party must give notice to stop it renewing, e.g. \"30 days before the end of the Subscription Period\"", "variables": ["Non-Renewal Notice Date"] },
+        { "key": "permittedUses", "label": "Permitted Uses", "kind": "text", "description": "What the Customer may use the software for, e.g. \"internal business operations\"", "variables": ["Permitted Uses"] },
+        { "key": "licenseLimits", "label": "License Limits", "kind": "text", "description": "Usage limits, e.g. \"up to 50 named users\"", "variables": ["License Limits"] },
+        { "key": "paymentProcess", "label": "Payment Process", "kind": "text", "description": "How fees are paid, e.g. \"annual invoice, net 30\"", "variables": ["Payment Process"] },
+        { "key": "warrantyPeriod", "label": "Warranty Period", "kind": "text", "description": "How long the software is warranted to work as documented, e.g. \"90 days from delivery\"", "variables": ["Warranty Period"] },
+        { "key": "deletionProcedure", "label": "Deletion Procedure", "kind": "text", "description": "How the Customer removes the software when the agreement ends, e.g. \"uninstall and certify deletion within 30 days\"", "variables": ["Deletion Procedure"] },
+        { "key": "additionalWarranties", "label": "Additional Warranties", "kind": "text", "description": "Extra promises beyond the standard warranties; \"None\" if none", "variables": ["Additional Warranties"] },
+        { "key": "generalCapAmount", "label": "General Cap Amount", "kind": "text", "description": "Each party's maximum total liability, e.g. \"fees paid in the prior 12 months\"", "variables": ["General Cap Amount"] },
+        { "key": "increasedClaims", "label": "Increased Claims", "kind": "text", "description": "Claims subject to a higher cap; \"None\" if none", "variables": ["Increased Claims"] },
+        { "key": "increasedCapAmount", "label": "Increased Cap Amount", "kind": "text", "description": "The higher cap for Increased Claims", "variables": ["Increased Cap Amount"] },
+        { "key": "unlimitedClaims", "label": "Unlimited Claims", "kind": "text", "description": "Claims with no liability cap; \"None\" if none", "variables": ["Unlimited Claims"] },
+        { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "kind": "text", "description": "Third-party claims the Provider defends the Customer against, e.g. \"claims that the software infringes IP rights\"", "variables": ["Provider Covered Claims", "Provider Covered Claim"] },
+        { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "kind": "text", "description": "Third-party claims the Customer defends the Provider against", "variables": ["Customer Covered Claims", "Customer Covered Claim"] },
+        { "key": "governingLaw", "label": "Governing Law", "kind": "text", "description": "The state (or country) whose laws apply, e.g. \"Delaware\"", "variables": ["Governing Law"] },
+        { "key": "chosenCourts", "label": "Chosen Courts", "kind": "text", "description": "Where disputes are heard, e.g. \"courts located in New Castle, DE\"", "variables": ["Chosen Courts"] }
+      ]
+    }
+  ]
+}

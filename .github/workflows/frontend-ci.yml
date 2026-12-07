@@ -5,12 +5,14 @@ on:
     paths:
       - "frontend/**"
       - "templates/**"
+      - "backend/app/documents/registry.json"
       - ".github/workflows/frontend-ci.yml"
   push:
     branches: [main]
     paths:
       - "frontend/**"
       - "templates/**"
+      - "backend/app/documents/registry.json"
       - ".github/workflows/frontend-ci.yml"
 
 permissions:

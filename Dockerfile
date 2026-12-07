@@ -1,11 +1,13 @@
 # ---- Stage 1: build the static frontend ----
-# templates/ must sit next to frontend/: the build reads ../templates/Mutual-NDA.md.
+# The build reads ../templates/*.md and the document registry owned by the backend,
+# so both sit next to frontend/ as they do in the repo.
 FROM node:24-slim AS frontend
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
 COPY templates/ /src/templates/
+COPY backend/app/documents/registry.json /src/backend/app/documents/registry.json
 RUN npm run build
 
 # ---- Stage 2: Python runtime serving the API and the static site ----

@@ -1,12 +1,15 @@
 import logging
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, ValidationError
 
 from app.chat.llm import LiteLLMChat, LLMError
-from app.chat.schemas import ChatRequest, ChatTurn
+from app.chat.schemas import MAX_FIELD_LENGTH, ChatRequest, ChatResponse
 from app.chat.service import ChatLLM, run_chat
+from app.documents.models import fields_model
+from app.documents.registry import get_document
 
 logger = logging.getLogger(__name__)
 
@@ -25,17 +28,42 @@ def get_chat_llm(request: Request) -> ChatLLM:
     )
 
 
-@router.post("/chat", response_model=ChatTurn, response_model_by_alias=True)
-def chat(body: ChatRequest, llm: Annotated[ChatLLM, Depends(get_chat_llm)]) -> ChatTurn:
-    """One turn of the NDA chat: the assistant's reply and the updated fields.
+@router.post("/chat", response_model=ChatResponse, response_model_by_alias=True)
+def chat(body: ChatRequest, llm: Annotated[ChatLLM, Depends(get_chat_llm)]) -> ChatResponse:
+    """One turn of the document chat: the assistant's reply and the updated fields.
 
     A sync route on purpose: FastAPI runs it in a worker thread, so the blocking
     LLM call does not hold up the event loop.
     """
+    doc = get_document(body.document_id)
+    if doc is None:
+        raise HTTPException(status_code=422, detail=f"Unknown document: {body.document_id}")
+    fields = _parse_fields(body.document_id, body.fields)
     try:
-        return run_chat(llm, body.messages, body.fields, date.today())
+        return run_chat(llm, doc, body.messages, fields, date.today())
     except LLMError:
         logger.exception("Chat LLM call failed")
         raise HTTPException(
             status_code=502, detail="The assistant could not respond. Please try again."
         ) from None
+
+
+def _parse_fields(document_id: str, raw: dict[str, Any]) -> BaseModel:
+    """Validate the fields against the document's model and the size limit."""
+    try:
+        fields = fields_model(document_id).model_validate(raw)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=422, detail="The fields do not match the document."
+        ) from exc
+    if any(len(text) > MAX_FIELD_LENGTH for text in _strings(fields.model_dump())):
+        raise HTTPException(
+            status_code=422, detail=f"Each field must be at most {MAX_FIELD_LENGTH} characters."
+        )
+    return fields
+
+
+def _strings(data: Any) -> list[str]:
+    if isinstance(data, dict):
+        return [s for value in data.values() for s in _strings(value)]
+    return [data] if isinstance(data, str) else []

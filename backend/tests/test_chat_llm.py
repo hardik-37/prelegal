@@ -4,8 +4,9 @@ import litellm
 import pytest
 
 from app.chat.llm import LiteLLMChat, LLMError
-from app.chat.schemas import ChatTurn
-from tests.chat_fixtures import nda_fields
+from app.documents.models import turn_model
+from app.documents.registry import document_ids
+from tests.chat_fixtures import NDA, turn
 
 MESSAGES = [{"role": "user", "content": "Hi"}]
 
@@ -17,7 +18,7 @@ def fake_response(content: str | None):
 @pytest.fixture
 def completion(monkeypatch):
     calls = []
-    result = {"content": ChatTurn(reply="Hi!", fields=nda_fields()).model_dump_json(by_alias=True)}
+    result = {"content": turn(NDA, reply="Hi!").model_dump_json()}
 
     def fake(**kwargs):
         calls.append(kwargs)
@@ -34,14 +35,14 @@ def make_llm() -> LiteLLMChat:
 
 
 def test_calls_cerebras_with_structured_output(completion):
-    turn = make_llm()(MESSAGES)
+    result = make_llm()(MESSAGES, turn_model(NDA))
 
-    assert turn.reply == "Hi!"
+    assert result.reply == "Hi!"
     [kwargs] = completion.calls
     # The project's LLM requirements: gpt-oss-120b on Cerebras, structured output.
     assert kwargs["model"] == "openrouter/openai/gpt-oss-120b"
     assert kwargs["extra_body"] == {"provider": {"order": ["cerebras"]}}
-    assert kwargs["response_format"] is ChatTurn
+    assert kwargs["response_format"] is turn_model(NDA)
     assert kwargs["reasoning_effort"] == "low"
     assert kwargs["messages"] == MESSAGES
     assert kwargs["api_key"] == "test-key"
@@ -54,12 +55,13 @@ def test_calls_cerebras_with_structured_output(completion):
 def test_bad_responses_and_errors_become_llm_errors(completion, content):
     completion.result["content"] = content
     with pytest.raises(LLMError):
-        make_llm()(MESSAGES)
+        make_llm()(MESSAGES, turn_model(NDA))
 
 
-def test_structured_output_schema_is_strict():
+@pytest.mark.parametrize("document_id", document_ids())
+def test_structured_output_schemas_are_strict(document_id):
     """Strict JSON Schema: every property required, no extra properties, no defaults."""
-    schema = ChatTurn.model_json_schema()
+    schema = turn_model(document_id).model_json_schema()
     objects = [schema, *schema["$defs"].values()]
     for obj in objects:
         assert obj["additionalProperties"] is False

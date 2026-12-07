@@ -1,6 +1,6 @@
 import type { CoverPage, Inline, StandardTerms } from "@/lib/nda/types";
 
-function InlineRuns({ runs }: { runs: Inline[] }) {
+export function InlineRuns({ runs }: { runs: Inline[] }) {
   return runs.map((run, i) => {
     switch (run.kind) {
       case "bold":
@@ -23,7 +23,7 @@ function InlineRuns({ runs }: { runs: Inline[] }) {
   });
 }
 
-function Blank({ label }: { label: string }) {
+export function Blank({ label }: { label: string }) {
   return <span className="rounded-sm bg-rose-50 px-1 italic text-rose-600">[{label}]</span>;
 }
 

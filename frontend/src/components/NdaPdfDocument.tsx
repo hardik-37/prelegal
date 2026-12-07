@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
 
 const BLANK_LINE = "______________________________";
 
-function Runs({ runs }: { runs: Inline[] }) {
+export function Runs({ runs }: { runs: Inline[] }) {
   return runs.map((run, i) => {
     switch (run.kind) {
       case "bold":

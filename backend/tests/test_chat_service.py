@@ -2,81 +2,88 @@ from datetime import date
 
 import pytest
 
-from app.chat.schemas import ChatMessage, ChatTurn
+from app.chat.schemas import ChatMessage
 from app.chat.service import merge_fields, run_chat
-from tests.chat_fixtures import FakeLLM, nda_fields, party
+from app.documents.models import fields_model
+from app.documents.registry import get_document
+from tests.chat_fixtures import CSA, NDA, FakeLLM, fields, party, turn, unknown_fields
+
+NDA_DOC = get_document(NDA)
+CSA_DOC = get_document(CSA)
+HELLO = [ChatMessage(role="user", content="Hello")]
 
 
-def test_prompt_includes_today_and_current_fields():
+def merge(doc_id: str, current, **proposed):
+    parties = proposed.pop("parties", None)
+    llm_fields = fields_model(doc_id).model_validate(unknown_fields(doc_id, parties, **proposed))
+    return merge_fields(get_document(doc_id), current, llm_fields).model_dump(by_alias=True)
+
+
+def test_prompt_describes_the_document_and_current_fields():
     fake = FakeLLM()
-    run_chat(
-        fake,
-        [ChatMessage(role="user", content="Hello")],
-        nda_fields(governing_law="Delaware"),
-        date(2027, 3, 1),
-    )
+    run_chat(fake, CSA_DOC, HELLO, fields(CSA, governingLaw="Delaware"), date(2027, 3, 1))
 
-    system = fake.calls[0][0]["content"]
+    system = fake.calls[0][0][0]["content"]
     assert "Today is 2027-03-01" in system
+    assert "working on: Cloud Service Agreement" in system
+    assert "- customer: Customer - " in system
+    assert "- subscriptionPeriod: Subscription Period - " in system
     assert '"governingLaw": "Delaware"' in system
+    # The catalog of every document, for routing and unsupported requests.
+    assert "- pilot-agreement: Pilot Agreement - " in system
 
 
 def test_reply_is_trimmed():
-    fake = FakeLLM(ChatTurn(reply="\n Hi there \n", fields=nda_fields()))
-    turn = run_chat(fake, [ChatMessage(role="user", content="Hi")], nda_fields(), date.today())
-    assert turn.reply == "Hi there"
+    fake = FakeLLM(turn(NDA, reply="\n Hi there \n"))
+    assert run_chat(fake, NDA_DOC, HELLO, fields(), date.today()).reply == "Hi there"
 
 
 def test_null_keeps_known_values_and_values_overwrite():
-    current = nda_fields(governing_law="Delaware", party1=party(name="Jane", company="Acme"))
-    proposed = nda_fields(
-        purpose=None,
-        governing_law=None,
-        jurisdiction="New Castle, DE",
-        party1=party(name=None, company="Acme Inc."),
+    current = fields(
+        NDA, governingLaw="Delaware", parties={"party1": party(name="Jane", company="Acme")}
     )
 
-    merged = merge_fields(current, proposed)
+    merged = merge(
+        NDA,
+        current,
+        chosenCourts="New Castle, DE",
+        parties={"party1": party(company="Acme Inc.")},
+    )
 
-    assert merged.purpose == "Evaluating a partnership."
-    assert merged.governing_law == "Delaware"
-    assert merged.jurisdiction == "New Castle, DE"
-    assert merged.party1.name == "Jane"
-    assert merged.party1.company == "Acme Inc."
+    assert merged["values"]["purpose"].startswith("Evaluating whether")
+    assert merged["values"]["governingLaw"] == "Delaware"
+    assert merged["values"]["chosenCourts"] == "New Castle, DE"
+    assert merged["parties"]["party1"] == party(name="Jane", company="Acme Inc.")
 
 
 def test_empty_string_clears_a_value():
-    merged = merge_fields(nda_fields(modifications="No assignment."), nda_fields(modifications=""))
-    assert merged.modifications == ""
+    merged = merge(NDA, fields(modifications="No assignment."), modifications="")
+    assert merged["values"]["modifications"] == ""
 
 
-def test_open_ended_terms_drop_their_years():
-    merged = merge_fields(
-        nda_fields(),
-        nda_fields(
-            mnda_term_type="untilTerminated",
-            mnda_term_years=3,
-            confidentiality_term_type="perpetuity",
-            confidentiality_term_years=5,
-        ),
+def test_options_without_years_drop_their_years():
+    merged = merge(
+        NDA,
+        fields(),
+        mndaTerm="untilTerminated",
+        mndaTermYears=3,
+        confidentialityTerm="perpetuity",
+        confidentialityTermYears=5,
     )
-    assert (merged.mnda_term_type, merged.mnda_term_years) == ("untilTerminated", None)
-    assert (merged.confidentiality_term_type, merged.confidentiality_term_years) == (
-        "perpetuity",
+    assert (merged["values"]["mndaTerm"], merged["values"]["mndaTermYears"]) == (
+        "untilTerminated",
         None,
     )
+    assert merged["values"]["confidentialityTermYears"] is None
 
 
 @pytest.mark.parametrize(
     ("current_years", "proposed_years", "expected"),
     [(None, None, 1), (3, None, 3), (1, 0, 1), (1, 500, 99), (1, 4, 4)],
 )
-def test_fixed_term_years_are_kept_in_range(current_years, proposed_years, expected):
-    merged = merge_fields(
-        nda_fields(mnda_term_years=current_years),
-        nda_fields(mnda_term_years=proposed_years),
-    )
-    assert merged.mnda_term_years == expected
+def test_option_years_are_kept_in_range(current_years, proposed_years, expected):
+    merged = merge(NDA, fields(mndaTermYears=current_years), mndaTermYears=proposed_years)
+    assert merged["values"]["mndaTermYears"] == expected
 
 
 @pytest.mark.parametrize(
@@ -87,6 +94,6 @@ def test_fixed_term_years_are_kept_in_range(current_years, proposed_years, expec
         (None, "soon", None),
     ],
 )
-def test_effective_date_must_be_iso(current, proposed, expected):
-    merged = merge_fields(nda_fields(effective_date=current), nda_fields(effective_date=proposed))
-    assert merged.effective_date == expected
+def test_dates_must_be_iso(current, proposed, expected):
+    merged = merge(CSA, fields(CSA, orderDate=current), orderDate=proposed)
+    assert merged["values"]["orderDate"] == expected
