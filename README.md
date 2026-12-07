@@ -1,15 +1,58 @@
 # prelegal
 
-> **Status: in development.** The project is being built now and is expected to be ready within a week, by **14 December 2026**.
+Draft legal agreements from [Common Paper](https://github.com/CommonPaper) templates (`templates/`, listed in `catalog.json`).
 
-## About
+## Layout
 
-`prelegal` is a new project. This repository is being set up, and the code, documentation and setup steps will be added over the coming week.
+| Path | What it is |
+|---|---|
+| `frontend/` | Next.js app, built as a static site (`npm run build` → `frontend/out/`) |
+| `backend/` | FastAPI app (a uv project): serves `/api/*` and the built frontend |
+| `templates/` | Markdown templates, read by the frontend at build time |
+| `Dockerfile` | Builds the frontend, then runs the backend on port 8000 |
+| `scripts/` | Start and stop scripts for macOS, Linux and Windows |
 
-## Getting started
+## Run it
 
-Setup instructions will be added here once the first version is ready.
+You need Docker. Put secrets (such as `OPENROUTER_API_KEY`) in a `.env` file at the repo root; it is passed to the container at run time and never copied into the image.
 
-## Progress
+```bash
+scripts/start-mac.sh      # or scripts/start-linux.sh
+scripts/stop-mac.sh       # or scripts/stop-linux.sh
+```
 
-Setup work is tracked in [issue #1](https://github.com/hardik-37/prelegal/issues/1).
+```powershell
+scripts\start-windows.ps1
+scripts\stop-windows.ps1
+```
+
+Then open http://localhost:8000. Sign-in is **fake** for now: any email and password work.
+
+The SQLite database (`users` and `documents` tables) is created from scratch every time the container starts.
+
+## Develop
+
+```bash
+# Frontend (http://localhost:3000)
+cd frontend && npm ci && npm run dev
+npm run typecheck && npm run lint && npm test && npm run build
+
+# Backend (http://localhost:8000; serves frontend/out if it has been built)
+cd backend && uv sync
+uv run uvicorn app.main:app --reload
+uv run ruff check . && uv run ruff format --check . && uv run pytest
+```
+
+Backend settings come from `PRELEGAL_*` environment variables: `PRELEGAL_DB_PATH` and `PRELEGAL_STATIC_DIR`.
+
+## Brand colours
+
+Defined once as Tailwind theme tokens in `frontend/src/app/globals.css` (for example `bg-brand-purple`):
+
+| Token | Hex | Use |
+|---|---|---|
+| `brand-yellow` | `#ecad0a` | Accent |
+| `brand-blue` | `#209dd7` | Primary, links, focus |
+| `brand-purple` | `#753991` | Submit buttons |
+| `brand-navy` | `#032147` | Headings |
+| `brand-gray` | `#888888` | Secondary text |

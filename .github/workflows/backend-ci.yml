@@ -1,0 +1,74 @@
+name: Backend CI
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "templates/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "scripts/**"
+      - ".github/workflows/backend-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "templates/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "scripts/**"
+      - ".github/workflows/backend-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  docker:
+    name: Docker build and smoke test
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start (Linux start script)
+        run: scripts/start-linux.sh
+
+      - name: Check pages and API
+        run: |
+          curl -fsS http://localhost:8000/api/health
+          curl -fsS http://localhost:8000/ | grep -q "<script"
+          curl -fsSL http://localhost:8000/login | grep -q "Sign in"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/nope)" = 404
+
+      - name: Show container logs
+        if: failure()
+        run: docker logs prelegal
+
+      - name: Stop (Linux stop script)
+        if: always()
+        run: scripts/stop-linux.sh
