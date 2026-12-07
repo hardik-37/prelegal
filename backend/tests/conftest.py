@@ -23,7 +23,10 @@ def static_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def settings(tmp_path: Path, static_dir: Path) -> Settings:
-    return Settings(db_path=tmp_path / "data" / "test.db", static_dir=static_dir)
+    # No OpenRouter key, whatever the environment or .env holds: tests never call the LLM.
+    return Settings(
+        db_path=tmp_path / "data" / "test.db", static_dir=static_dir, openrouter_api_key=None
+    )
 
 
 @pytest.fixture

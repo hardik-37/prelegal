@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
+from app.chat import llm
 from app.config import Settings, get_settings
 from app.db import init_db
 
@@ -14,6 +15,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         init_db(settings.db_path)
+        if settings.openrouter_api_key is not None:
+            llm.warm_up()
         yield
 
     app = FastAPI(title="Prelegal", lifespan=lifespan)

@@ -13,7 +13,7 @@ function InlineRuns({ runs }: { runs: Inline[] }) {
         );
       case "link":
         return (
-          <a key={i} href={run.href} target="_blank" rel="noreferrer" className="text-indigo-700 underline">
+          <a key={i} href={run.href} target="_blank" rel="noreferrer" className="text-brand-blue underline">
             {run.text}
           </a>
         );

@@ -26,7 +26,7 @@ scripts\start-windows.ps1
 scripts\stop-windows.ps1
 ```
 
-Then open http://localhost:8000. Sign-in is **fake** for now: any email and password work.
+Then open http://localhost:8000. Sign-in is **fake** for now: any email and password work. After signing in, an AI assistant asks about your NDA in a chat and fills in the agreement as you answer. The chat needs `OPENROUTER_API_KEY` in `.env`; without it the rest of the app works and the chat reports that it is not set up.
 
 The SQLite database (`users` and `documents` tables) is created from scratch every time the container starts.
 
@@ -43,7 +43,7 @@ uv run uvicorn app.main:app --reload
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 ```
 
-Backend settings come from `PRELEGAL_*` environment variables: `PRELEGAL_DB_PATH` and `PRELEGAL_STATIC_DIR`.
+Backend settings come from `PRELEGAL_*` environment variables: `PRELEGAL_DB_PATH`, `PRELEGAL_STATIC_DIR`, `PRELEGAL_CHAT_MODEL` and `PRELEGAL_CHAT_TIMEOUT_SECONDS`. The OpenRouter key is read from `OPENROUTER_API_KEY`, in the environment or in the repo-root `.env`. Tests use a fake LLM and never need the key.
 
 ## Brand colours
 
