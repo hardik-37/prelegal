@@ -46,6 +46,7 @@ describe("sendChat", () => {
   it.each([
     [() => Promise.reject(new TypeError("offline")), "Could not reach the server"],
     [() => Promise.resolve(new Response("{}", { status: 503 })), "not set up on this server"],
+    [() => Promise.resolve(new Response("{}", { status: 429 })), "wait a while"],
     [() => Promise.resolve(new Response("{}", { status: 502 })), "could not respond"],
     [() => Promise.resolve(new Response("{}", { status: 422 })), "could not respond"],
   ])("turns failures into user-facing errors", async (respond, message) => {

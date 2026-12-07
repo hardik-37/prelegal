@@ -1,0 +1,19 @@
+# Render Blueprint for the backend: the same Docker image as local runs.
+# Render > New > Blueprint > this repo. It asks for OPENROUTER_API_KEY (never committed).
+services:
+  - type: web
+    name: prelegal-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      # The container listens on 8000; tell Render to route there.
+      - key: PORT
+        value: "8000"
+      # Requests arrive through Vercel and Render's proxy: count chat turns per real client.
+      - key: PRELEGAL_TRUST_FORWARDED_FOR
+        value: "true"

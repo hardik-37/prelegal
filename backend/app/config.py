@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     chat_model: str = "openrouter/openai/gpt-oss-120b"
     chat_timeout_seconds: float = 60
 
+    # Chat turns allowed per hour, per client IP and for all clients together.
+    chat_limit_per_client: int = Field(default=30, ge=1)
+    chat_limit_total: int = Field(default=300, ge=1)
+    # Behind a proxy (Vercel, Render) the client IP is the first X-Forwarded-For
+    # entry. Only turn this on behind a proxy that sets the header.
+    trust_forwarded_for: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:
