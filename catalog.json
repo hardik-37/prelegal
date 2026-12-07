@@ -1,0 +1,66 @@
+{
+  "source": "https://github.com/CommonPaper",
+  "license": "CC BY 4.0",
+  "templates": [
+    {
+      "name": "AI Addendum",
+      "description": "Addendum to a commercial agreement covering the provider's AI services, including use of customer input and output, restrictions on training models with customer data, and related responsibilities.",
+      "filename": "templates/AI-Addendum.md"
+    },
+    {
+      "name": "Business Associate Agreement",
+      "description": "HIPAA Business Associate Agreement that sets out how a provider may use, disclose and safeguard protected health information (PHI) on behalf of a covered entity customer.",
+      "filename": "templates/BAA.md"
+    },
+    {
+      "name": "Cloud Service Agreement",
+      "description": "Standard terms for selling and buying cloud software and SaaS products, covering access and use, fees, confidentiality, warranties, liability, indemnification and term.",
+      "filename": "templates/CSA.md"
+    },
+    {
+      "name": "Design Partner Agreement",
+      "description": "Agreement for early-stage design partners who get early access to a product in exchange for providing feedback, with confidentiality and IP ownership terms.",
+      "filename": "templates/design-partner-agreement.md"
+    },
+    {
+      "name": "Data Processing Agreement",
+      "description": "Data processing terms governing how a provider processes customer personal data as a processor or subprocessor, including GDPR and UK data transfer mechanisms (SCCs and UK Addendum).",
+      "filename": "templates/DPA.md"
+    },
+    {
+      "name": "Mutual Non-Disclosure Agreement - Standard Terms",
+      "description": "Standard terms of a mutual NDA that lets both parties share confidential information for an agreed purpose while protecting it from misuse and disclosure.",
+      "filename": "templates/Mutual-NDA.md"
+    },
+    {
+      "name": "Mutual Non-Disclosure Agreement - Cover Page",
+      "description": "Cover page for the mutual NDA where the parties fill in the purpose, effective date, MNDA term, confidentiality term, governing law, jurisdiction and signatures.",
+      "filename": "templates/Mutual-NDA-coverpage.md"
+    },
+    {
+      "name": "Partnership Agreement",
+      "description": "Agreement for business partnerships between two companies, covering each party's obligations, payments, trademark licensing, escalation procedures, confidentiality and liability.",
+      "filename": "templates/Partnership-Agreement.md"
+    },
+    {
+      "name": "Pilot Agreement",
+      "description": "Short-term trial or evaluation agreement that lets a prospective customer test a product before committing to a full commercial agreement.",
+      "filename": "templates/Pilot-Agreement.md"
+    },
+    {
+      "name": "Professional Services Agreement",
+      "description": "Standard terms for professional services delivered under statements of work (SOWs), covering deliverables, fees, IP ownership, confidentiality, warranties and liability.",
+      "filename": "templates/psa.md"
+    },
+    {
+      "name": "Service Level Agreement",
+      "description": "Service level terms used with the Cloud Service Agreement, defining target uptime, response times, service credits and related remedies.",
+      "filename": "templates/sla.md"
+    },
+    {
+      "name": "Software License Agreement",
+      "description": "Standard terms for licensing installable or on-premise software, covering the license grant, restrictions, fees, warranties, liability and term.",
+      "filename": "templates/Software-License-Agreement.md"
+    }
+  ]
+}
